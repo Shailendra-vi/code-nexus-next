@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Code Nexus (Contest Platform)
 
-## Getting Started
+The contest and problem management side of Code Nexus, a coding contest platform. Admins create contests, problems and test cases. Users browse contests and solve problems. Code is run by the separate [code-nexus-compiler](https://github.com/Shailendra-vi/code-nexus-compiler) service.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Roles:** admins manage content, users take part
+- **Contests** with start time, end time and duration
+- **Problems and test cases** with full create, edit and delete through dialogs and tables
+- **Auth** with JWT access and refresh tokens, and bcrypt password hashing
+- Next.js API routes act as a thin proxy to a separate Express database service
+
+## Architecture
+
+```
+Next.js app (UI + API routes)  ──►  code-nexus-db-service (Express + Prisma)  ──►  MySQL
+         │
+         └── code is executed by code-nexus-compiler (RabbitMQ + Docker workers)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Data model (Prisma): `User`, `Contests`, `Problem`, `TestCases`, `Submission`, with submission statuses such as `CORRECT`, `RUNTIME_ERROR`, `COMPILATION_ERROR` and `TIME_LIMIT_EXCEEDED`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js · TypeScript · Express · Prisma · MySQL · JWT · Tailwind CSS · shadcn/ui
 
-## Learn More
+## Getting started
 
-To learn more about Next.js, take a look at the following resources:
+Requirements: Node.js 18+ and MySQL.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**1. Database service**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cd code-nexus-db-service
+npm install
+# create .env with DATABASE_URL="mysql://user:password@localhost:3306/codenexus" and JWT_SECRET=<any long random string>
+npx prisma migrate dev
+npm run dev            # runs on http://localhost:3002
+```
 
-## Deploy on Vercel
+**2. Web app** (new terminal, from the repo root)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev            # http://localhost:3000
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `DB_SERVICE` if the database service isn't on `http://localhost:3002`.
